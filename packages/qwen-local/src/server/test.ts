@@ -115,8 +115,8 @@ export async function testEnvironment(
     checks.push({
       code: "qwen_api_key_missing",
       level: "info",
-      message: "No explicit API key detected. Qwen CLI may still authenticate via `qwen auth login` (OAuth).",
-      hint: "If the hello probe fails with an auth error, set DASHSCOPE_API_KEY in adapter env, or run `qwen auth login`.",
+      message: "No explicit API key detected. Qwen CLI may still authenticate via subscription login or `qwen auth login` (OAuth).",
+      hint: "If the hello probe fails with an auth error, use subscription login (`selectedType: qwen-subscription` in Qwen settings), set DASHSCOPE_API_KEY in adapter env, or run `qwen auth login`.",
     });
   }
 
@@ -213,7 +213,7 @@ export async function testEnvironment(
           level: "warn",
           message: "Qwen CLI is installed, but authentication is not ready.",
           ...(detail ? { detail } : {}),
-          hint: "Run `qwen auth login` or configure DASHSCOPE_API_KEY in adapter env/shell, then retry the probe.",
+          hint: "Use subscription login (`selectedType: qwen-subscription` in Qwen settings), run `qwen auth login`, or configure DASHSCOPE_API_KEY in adapter env/shell, then retry the probe.",
         });
       } else {
         checks.push({
