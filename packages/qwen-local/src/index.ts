@@ -6,6 +6,7 @@ export const models = [
   { id: DEFAULT_QWEN_LOCAL_MODEL, label: "Auto" },
   { id: "qwen3-coder-plus", label: "Qwen3 Coder Plus" },
   { id: "qwen3-coder-next", label: "Qwen3 Coder Next" },
+  { id: "qwen4-max", label: "Qwen4 Max" },
 ];
 
 export const agentConfigurationDoc = `# qwen_local agent configuration
