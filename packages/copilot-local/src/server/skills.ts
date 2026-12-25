@@ -10,9 +10,14 @@ import {
   readPaperclipRuntimeSkillEntries,
   readInstalledSkillTargets,
   resolvePaperclipDesiredSkillNames,
+  type PaperclipSkillEntry,
 } from "@paperclipai/adapter-utils/server-utils";
 
 const __moduleDir = path.dirname(fileURLToPath(import.meta.url));
+
+// The adapter-utils range in package.json admits releases with and without "required"
+// skills: older ones set these fields, newer ones dropped the notion and never do.
+type RuntimeSkillEntry = PaperclipSkillEntry & { required?: boolean; requiredReason?: string | null };
 
 function asString(value: unknown): string | null {
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
@@ -31,7 +36,7 @@ function resolveCopilotSkillsHome(config: Record<string, unknown>) {
 async function buildCopilotLocalSkillSnapshot(
   config: Record<string, unknown>,
 ): Promise<AdapterSkillSnapshot> {
-  const availableEntries = await readPaperclipRuntimeSkillEntries(config, __moduleDir);
+  const availableEntries: RuntimeSkillEntry[] = await readPaperclipRuntimeSkillEntries(config, __moduleDir);
   const availableByKey = new Map(availableEntries.map((entry) => [entry.key, entry]));
   const desiredSkills = resolvePaperclipDesiredSkillNames(config, availableEntries);
   const desiredSet = new Set(desiredSkills);
@@ -43,7 +48,7 @@ async function buildCopilotLocalSkillSnapshot(
     desired: desiredSet.has(entry.key),
     managed: true,
     state: desiredSet.has(entry.key) ? "configured" : "available",
-    origin: entry.required ? "paperclip_required" : "company_managed",
+    origin: (entry.required ? "paperclip_required" : "company_managed") as AdapterSkillEntry["origin"],
     originLabel: entry.required ? "Required by Paperclip" : "Managed by Paperclip",
     readOnly: false,
     sourcePath: entry.source,

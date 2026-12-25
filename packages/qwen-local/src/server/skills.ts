@@ -12,9 +12,14 @@ import {
   readPaperclipRuntimeSkillEntries,
   readInstalledSkillTargets,
   resolvePaperclipDesiredSkillNames,
+  type PaperclipSkillEntry,
 } from "@paperclipai/adapter-utils/server-utils";
 
 const __moduleDir = path.dirname(fileURLToPath(import.meta.url));
+
+// The adapter-utils range in package.json admits releases with and without "required"
+// skills: older ones set these fields, newer ones dropped the notion and never do.
+type RuntimeSkillEntry = PaperclipSkillEntry & { required?: boolean; requiredReason?: string | null };
 
 function asString(value: unknown): string | null {
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
@@ -56,7 +61,7 @@ export async function syncQwenSkills(
   ctx: AdapterSkillContext,
   desiredSkills: string[],
 ): Promise<AdapterSkillSnapshot> {
-  const availableEntries = await readPaperclipRuntimeSkillEntries(ctx.config, __moduleDir);
+  const availableEntries: RuntimeSkillEntry[] = await readPaperclipRuntimeSkillEntries(ctx.config, __moduleDir);
   const desiredSet = new Set([
     ...desiredSkills,
     ...availableEntries.filter((entry) => entry.required).map((entry) => entry.key),
