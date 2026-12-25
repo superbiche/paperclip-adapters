@@ -1,2 +1,7 @@
 packages:
   - "packages/*"
+
+overrides:
+  # GHSA-ghv9-86vm-4v8m (critical): @changesets/cli reaches cross-spawn through spawndamnit, whose
+  # range still allows the affected releases.
+  cross-spawn@<7.1.2: 7.1.2
